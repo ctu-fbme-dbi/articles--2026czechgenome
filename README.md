@@ -7,7 +7,7 @@ required.
 
 | Notebook | What it does |
 |---|---|
-| [`notebooks/01_variant_analysis.ipynb`](notebooks/01_variant_analysis.ipynb) | Cohort/dataset overview and the variant-discovery methodology — variant-class spectrum, Ti/Tv, allele-frequency spectrum, novelty vs dbSNP, and allele-frequency differentiation (AFD) vs combined gnomAD-NFE — demonstrated over the ACMG SF v3.2 gene panel. |
+| [`notebooks/01_variant_analysis.ipynb`](notebooks/01_variant_analysis.ipynb) | The project's variant-discovery and population-genetics analysis: cohort overview, the published genome-wide discovery numbers, the methodology (variant-class & AF spectrum, Ti/Tv, novelty, AFD vs combined gnomAD-NFE) reproduced over the ACMG SF gene panel, and — reproduced in full against the API — validation against known Central-European/Slavic **founder mutations** plus clinically actionable founder frequencies. |
 | [`notebooks/02_acmg_verification.ipynb`](notebooks/02_acmg_verification.ipynb) | Independent verification of the ACMG SF v3.2 secondary-findings results (35/1422 carriers; 36 findings across 32 variants) by reconciling each finding against the API. |
 
 ## The API
@@ -43,6 +43,8 @@ outputs; running them regenerates the tables and figures.
 │   └── 02_acmg_verification.ipynb
 ├── data/
 │   ├── acmg_sf_v32_genes.csv       # the 81 ACMG SF v3.2 genes (browse target)
+│   ├── founder_panel.csv           # known founder/control variants for validation
+│   ├── curated_clinical.csv        # curated clinically-actionable founder alleles
 │   └── acmg_findings.csv           # the 32 P/LP secondary findings to verify
 ├── requirements.txt
 └── README.md
@@ -70,3 +72,7 @@ on log10 AF.
   those are part of the offline interpreter used to produce the findings.
 - Population comparisons must use **combined** gnomAD genome+exome NFE; the genome-only
   denominator is far smaller and inflates fold-changes at the low-frequency floor.
+
+## License
+
+Released under the [MIT License](LICENSE) — Copyright (c) 2026 The CzechGenome authors.
