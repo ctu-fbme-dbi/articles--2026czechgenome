@@ -24,6 +24,11 @@ required.
 Each variant carries Czech-cohort allele statistics plus gnomAD v4 (genome + exome) and
 1000 Genomes phase-3 frequencies.
 
+A full reference of every query and mutation — parameters, return types, required role,
+and example queries — is in [`api/czechgenome-api.md`](api/czechgenome-api.md) (also
+available as [`api/czechgenome-api.html`](api/czechgenome-api.html)), generated from the
+introspected schema in [`api/czechgenome.graphql`](api/czechgenome.graphql).
+
 ## Setup
 
 ```bash
@@ -38,6 +43,10 @@ outputs; running them regenerates the tables and figures.
 ```
 .
 ├── cg_api.py                       # thin GraphQL client + frequency helpers
+├── api/
+│   ├── czechgenome.graphql         # introspected GraphQL schema
+│   ├── czechgenome-api.md          # API reference (Markdown)
+│   └── czechgenome-api.html        # API reference (standalone HTML)
 ├── notebooks/
 │   ├── 01_variant_analysis.ipynb
 │   └── 02_acmg_verification.ipynb

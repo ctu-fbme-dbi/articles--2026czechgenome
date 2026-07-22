@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CzechGenome GraphQL API — Reference</title>
+<style>
+  :root {
+    --accent: #5aa9b3;
+    --accent-dark: #3f8791;
+    --bg: #ffffff;
+    --fg: #1f2933;
+    --muted: #62707c;
+    --border: #e2e8ee;
+    --code-bg: #f4f6f8;
+    --code-fg: #24292f;
+    --kw: #cf222e;
+    --str: #0a3069;
+    --sidebar-bg: #f7f9fa;
+    --tag-bg: #e6f2f4;
+    --tag-fg: #2c6a72;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  .layout { display: flex; align-items: flex-start; max-width: 1200px; margin: 0 auto; }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    width: 290px;
+    flex: 0 0 290px;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 24px 16px 48px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    font-size: 14px;
+  }
+  nav.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 6px; }
+  nav.toc a { display: block; color: var(--fg); text-decoration: none; padding: 2px 8px; border-radius: 5px; }
+  nav.toc a:hover { background: var(--tag-bg); color: var(--accent-dark); }
+  nav.toc a.sub { padding-left: 20px; color: var(--muted); font-size: 13px; }
+  main { flex: 1 1 auto; min-width: 0; padding: 32px 40px 96px; }
+  header.doc-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 40px 40px 32px;
+    border-radius: 12px;
+    margin-bottom: 32px;
+  }
+  header.doc-header h1 { margin: 0 0 8px; font-size: 30px; font-weight: 700; }
+  header.doc-header p { margin: 4px 0; opacity: .95; }
+  header.doc-header code { background: rgba(255,255,255,.18); color: #fff; }
+  h2.section { font-size: 24px; margin: 48px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  h3.endpoint { font-size: 20px; margin: 36px 0 6px; color: var(--accent-dark); scroll-margin-top: 12px; }
+  h4 { font-size: 15px; margin: 12px 0 4px; }
+  p { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  code {
+    font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 10px 0 4px;
+  }
+  pre code { background: none; padding: 0; font-size: 13px; line-height: 1.55; color: var(--code-fg); }
+  .example-label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--tag-bg);
+    color: var(--tag-fg);
+    padding: 1px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .req { color: var(--kw); font-weight: 600; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  a { color: var(--accent-dark); }
+  .tok-kw { color: var(--kw); }
+  .tok-str { color: var(--str); }
+  .tok-com { color: #6a737d; font-style: italic; }
+  @media (max-width: 860px) {
+    nav.toc { display: none; }
+    main { padding: 20px; }
+    header.doc-header { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <h2>Contents</h2>
+  <a href="#overview">Overview and authentication</a>
+  <a href="#enums">Enums</a>
+  <a href="#filters">Filter input types</a>
+  <h2>Queries</h2>
+  <a class="sub" href="#gene">gene</a>
+  <a class="sub" href="#region">region</a>
+  <a class="sub" href="#variant">variant</a>
+  <a class="sub" href="#transcript">transcript</a>
+  <a class="sub" href="#regionCount">regionCount</a>
+  <a class="sub" href="#searchSuggestions">searchSuggestions</a>
+  <a class="sub" href="#dataset">dataset</a>
+  <a class="sub" href="#datasetList">datasetList</a>
+  <a class="sub" href="#database">database</a>
+  <a class="sub" href="#databaseList">databaseList</a>
+  <a class="sub" href="#variantDatabaseJobList">variantDatabaseJobList</a>
+  <a class="sub" href="#variantDatasetJobList">variantDatasetJobList</a>
+  <a class="sub" href="#allowedAnnotatorsForDatabaseJob">allowedAnnotatorsForDatabaseJob</a>
+  <a class="sub" href="#allowedReferenceGenomesForDatabaseJob">allowedReferenceGenomesForDatabaseJob</a>
+  <a class="sub" href="#filterOptions">filterOptions</a>
+  <a class="sub" href="#remainingSampleCount">remainingSampleCount</a>
+  <a class="sub" href="#remainingSamples">remainingSamples</a>
+  <h2>Mutations</h2>
+  <a class="sub" href="#submitNewDatabase">submitNewDatabase</a>
+  <a class="sub" href="#submitNewDataset">submitNewDataset</a>
+  <a class="sub" href="#cancelPendingJob">cancelPendingJob</a>
+  <a class="sub" href="#deleteDataset">deleteDataset</a>
+  <a class="sub" href="#setDatasetPublic">setDatasetPublic</a>
+  <a class="sub" href="#setDatasetPrivate">setDatasetPrivate</a>
+  <h2>&nbsp;</h2>
+  <a href="#hardening">Hardening &amp; Limits</a>
+</nav>
+
+<main>
+<header class="doc-header">
+  <h1>CzechGenome GraphQL API</h1>
+  <p><strong>Reference documentation</strong></p>
+  <p>Endpoint: <code>https://czechgenome.cz:45502/graphql</code></p>
+  <p>Source schema: <code>czechgenome.graphql</code> · Root operations: <code>query</code>, <code>mutation</code></p>
+</header>
+
+<h2 class="section" id="overview">Overview and authentication</h2>
+<p>The API exposes two root types: <code>Query</code> (reading data) and <code>Mutation</code> (creating
+databases/datasets and managing them).</p>
+<p>Access is controlled by three roles (managed via Azure / Entra ID groups):</p>
+<table>
+  <thead><tr><th>Role</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Guest</strong></td><td>Unauthenticated visitor. May browse and query only datasets whose visibility is set to <em>Public</em>. Cannot see variant databases, private datasets, or jobs.</td></tr>
+    <tr><td><strong>User</strong></td><td>Authenticated user. No restrictions on reading data — sees all datasets and databases and manages jobs.</td></tr>
+    <tr><td><strong>Admin</strong></td><td>A user additionally granted the Admin role. Adds dataset management to the User role — deleting datasets and toggling public/private visibility.</td></tr>
+  </tbody>
+</table>
+<p>Each endpoint lists an <strong>Auth</strong> field with the minimum required role.</p>
+
+<h2 class="section" id="enums">Enums</h2>
+<h4><code>AnnotatorName</code></h4>
+<p>Variant annotator used when creating a database: <code>nirvana</code>, <code>vep</code>.
+Currently only <code>nirvana</code> is supported as an option.</p>
+<h4><code>JobState</code></h4>
+<p>Job state: <code>PENDING</code>, <code>RUNNING</code>, <code>COMPLETED</code>, <code>FAILED</code>, <code>CANCELLED</code>.</p>
+<h4><code>PopulationSourceType</code></h4>
+<p>Source of population frequencies: <code>frequencies_genome_allele_stats</code>,
+<code>frequencies_exome_allele_stats</code>, <code>frequencies_gnomad</code>,
+<code>frequencies_gnomad_exom</code>, <code>frequencies_oneKg</code>.</p>
+<h4><code>ReferenceGenome</code></h4>
+<p>Reference genome: <code>GRCh38</code>, <code>GRCh37</code>.</p>
+<h4><code>SourceType</code></h4>
+<p>Variant data source type: <code>exome</code>, <code>genome</code>.</p>
+
+<h2 class="section" id="filters">Filter input types</h2>
+<p>Filters are used when creating a dataset (<code>submitNewDataset</code>) and when querying the
+count/list of remaining samples (<code>remainingSampleCount</code>, <code>remainingSamples</code>).</p>
+<pre><code><span class="tok-kw">input</span> DatasetFilterInput {
+  sample_filter: SampleFilterInput    <span class="tok-com"># sample filtering (phenotype)</span>
+  variant_filter: VariantFilterInput  <span class="tok-com"># variant and per-sample call filtering</span>
+}
+
+<span class="tok-kw">input</span> SampleFilterInput {
+  pheno_filter: FilterInput
+}
+
+<span class="tok-kw">input</span> VariantFilterInput {
+  variant_format_filter: FilterInput       <span class="tok-com"># per-sample FORMAT fields (DP, GQ…)</span>
+  variant_info_filter: FilterInput         <span class="tok-com"># variant INFO fields</span>
+  variant_frequencies_filter: FilterInput  <span class="tok-com"># frequency filters</span>
+}
+
+<span class="tok-kw">input</span> FilterInput {
+  string_filters: [StringFilterInput!]!
+  num_filters: [NumFilterInput!]!
+  bool_filters: [BoolFilterInput!]!
+}
+
+<span class="tok-kw">input</span> StringFilterInput { name: String!  values: [String!]! }
+<span class="tok-kw">input</span> NumFilterInput    { name: String!  greater_or_equal_than: Float  lower_or_equal_than: Float }
+<span class="tok-kw">input</span> BoolFilterInput   { name: String!  value: Boolean! }</code></pre>
+
+<h2 class="section">Queries</h2>
+
+<h3 class="endpoint" id="gene">gene</h3>
+<p>Returns a gene by its Ensembl ID or gene symbol within a given dataset (including variants, the
+canonical transcript, coverage, and the list of transcripts).</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>gene_id</code> (String, optional): Ensembl gene ID (e.g. <code>ENSG00000155034</code>).</li>
+  <li><code>gene_symbol</code> (String, optional): gene symbol (e.g. <code>FBXL18</code>). Provide <code>gene_id</code> <strong>or</strong> <code>gene_symbol</code>.</li>
+  <li><code>dataset_id</code> (String, <span class="req">required</span>): dataset the gene is retrieved from.</li>
+</ul>
+<p><strong>Returns:</strong> a <code>Gene</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  gene(gene_symbol: <span class="tok-str">"FBXL18"</span>, dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    gene_id
+    gene_symbol
+    name
+    chrom
+    start
+    stop
+    canonical_transcript_id
+    transcript_ids
+    coverage_genome { pos mean }
+    coverage_exome { pos mean }
+    variants {
+      variant_id
+      chrom
+      pos
+      ref
+      alt
+      transcript_consequence_major { consequence gene_symbol }
+      rsids
+      clinical_significance
+    }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="region">region</h3>
+<p>Returns a genomic region (interval) — the genes, their symbols, coverage, and variants in the range.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>chrom</code> (String, <span class="req">required</span>): chromosome (e.g. <code>chr7</code>).</li>
+  <li><code>start</code> (Int, <span class="req">required</span>): start position.</li>
+  <li><code>stop</code> (Int, <span class="req">required</span>): end position.</li>
+  <li><code>dataset_id</code> (String, <span class="req">required</span>): dataset the region is retrieved from.</li>
+</ul>
+<p><strong>Returns:</strong> a <code>Region</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  region(chrom: <span class="tok-str">"chr7"</span>, start: 5500000, stop: 5600000, dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    chrom
+    start
+    stop
+    gene_ids
+    gene_symbols
+    coverage_genome { pos mean }
+    coverage_exome { pos mean }
+    variants { variant_id pos ref alt rsids }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="variant">variant</h3>
+<p>Returns detailed information about a specific variant by its ID.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>variant_id</code> (String, <span class="req">required</span>): unique variant identifier (e.g. <code>7-5500038-T-G</code>).</li>
+  <li><code>dataset_id</code> (String, <span class="req">required</span>): dataset the variant is retrieved from.</li>
+</ul>
+<p><strong>Returns:</strong> a <code>VariantDetails</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  variant(variant_id: <span class="tok-str">"7-5500038-T-G"</span>, dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    variant_id
+    chrom
+    pos
+    ref
+    alt
+    length
+    source
+    transcript_consequence_major {
+      transcript_id gene_id gene_symbol consequence is_canonical hgvsp hgvsc
+    }
+    transcript_consequence {
+      transcript_id gene_symbol consequence is_canonical hgvsc
+    }
+    rsids
+    coverage_genome { pos mean }
+    coverage_exome { pos mean }
+    population_frequencies {
+      source
+      population_source
+      populations {
+        population_subtype
+        allele_stats { allele_count allele_number homozygote_count allele_frequency }
+      }
+    }
+    age_distribution_exome { bin_edges bin_freq }
+    age_distribution_genome { bin_edges bin_freq }
+    clinical_significance
+    gene_ids
+    gene_symbols
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="transcript">transcript</h3>
+<p>Returns a transcript by its ID — coordinates, gene, and variants on the transcript.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>transcript_id</code> (String, <span class="req">required</span>): transcript ID (e.g. <code>ENST00000382368.7</code>).</li>
+  <li><code>dataset_id</code> (String, <span class="req">required</span>): dataset the transcript is retrieved from.</li>
+</ul>
+<p><strong>Returns:</strong> a <code>Transcript</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  transcript(transcript_id: <span class="tok-str">"ENST00000382368.7"</span>, dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    transcript_id
+    chrom
+    start
+    stop
+    gene_id
+    gene_symbol
+    coverage_genome { pos mean }
+    coverage_exome { pos mean }
+    variants { variant_id pos ref alt rsids }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="regionCount">regionCount</h3>
+<p>Returns the number of variants in a given region (a fast query that does not load the variants themselves).</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>chrom</code> (String, <span class="req">required</span>): chromosome.</li>
+  <li><code>start</code> (Int, <span class="req">required</span>): start position.</li>
+  <li><code>stop</code> (Int, <span class="req">required</span>): end position.</li>
+  <li><code>dataset_id</code> (String, <span class="req">required</span>): dataset.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Int</code>. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  regionCount(chrom: <span class="tok-str">"chr7"</span>, start: 5500000, stop: 5600000, dataset_id: <span class="tok-str">"1751893603806432274"</span>)
+}</code></pre>
+
+<h3 class="endpoint" id="searchSuggestions">searchSuggestions</h3>
+<p>Returns suggestions for the search autocomplete — matching variant IDs, gene IDs, gene symbols, and transcript IDs.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>query</code> (String, <span class="req">required</span>): the search string (leading letters/digits).</li>
+  <li><code>dataset_id</code> (String, <span class="req">required</span>): dataset to search in.</li>
+</ul>
+<p><strong>Returns:</strong> a <code>SearchSuggestions</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  searchSuggestions(query: <span class="tok-str">"FBXL"</span>, dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    variant_ids
+    gene_ids
+    gene_symbols
+    transcript_ids
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="dataset">dataset</h3>
+<p>Returns metadata for a single dataset.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>dataset_id</code> (String, optional): dataset ID.</li>
+</ul>
+<p><strong>Returns:</strong> a <code>DatasetInfo</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest only for public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  dataset(dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    dataset_id
+    parent_database_id
+    dataset_name
+    version
+    description
+    reference_genome
+    gene_count
+    variant_count
+    transcript_count
+    created_date
+    num_of_samples
+    num_of_samples_xx
+    num_of_samples_xy
+    public
+    filter_applied {
+      sample_filter { pheno_filter { string_filters { name values } } }
+      variant_filter { variant_format_filter { num_filters { name greater_or_equal_than } } }
+    }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="datasetList">datasetList</h3>
+<p>Returns a list of datasets. For the guest role it contains only public datasets.</p>
+<h4>Parameters</h4>
+<ul><li>none.</li></ul>
+<p><strong>Returns:</strong> a list <code>[DatasetInfo!]!</code>. &nbsp; <strong>Auth:</strong> <span class="tag">guest / user</span> (guest sees only public datasets).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  datasetList {
+    dataset_id
+    parent_database_id
+    dataset_name
+    version
+    reference_genome
+    num_of_samples
+    variant_count
+    public
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="database">database</h3>
+<p>Returns metadata for a single variant database, including the available filter options.</p>
+<h4>Parameters</h4>
+<ul><li><code>database_id</code> (String, <span class="req">required</span>): database ID.</li></ul>
+<p><strong>Returns:</strong> a <code>DatabaseInfo</code> object. &nbsp; <strong>Auth:</strong> <span class="tag">user</span> (databases are not visible to the guest role).</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  database(database_id: <span class="tok-str">"1750963050105451620"</span>) {
+    database_id
+    database_name
+    version
+    description
+    reference_genome
+    created_date
+    num_of_samples
+    variant_count
+    public
+    filter_options {
+      pheno_filter_options {
+        string_filters { name distinct_values fraction_non_missing }
+        num_filters { name min_value max_value fraction_non_missing }
+        bool_filters { name fraction_non_missing }
+      }
+    }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="databaseList">databaseList</h3>
+<p>Returns a list of all variant databases.</p>
+<h4>Parameters</h4>
+<ul><li>none.</li></ul>
+<p><strong>Returns:</strong> a list <code>[DatabaseInfo!]!</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  databaseList {
+    database_id
+    database_name
+    version
+    reference_genome
+    num_of_samples
+    variant_count
+    public
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="variantDatabaseJobList">variantDatabaseJobList</h3>
+<p>Returns a list of all submitted variant database creation jobs.</p>
+<h4>Parameters</h4>
+<ul><li>none.</li></ul>
+<p><strong>Returns:</strong> a list <code>[VariantDatabaseJob!]!</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  variantDatabaseJobList {
+    id
+    database_id
+    database_name
+    database_description
+    state
+    submitted_date
+    start_date
+    end_date
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="variantDatasetJobList">variantDatasetJobList</h3>
+<p>Returns a list of all submitted dataset creation jobs (including the applied filter).</p>
+<h4>Parameters</h4>
+<ul><li>none.</li></ul>
+<p><strong>Returns:</strong> a list <code>[VariantDatasetJob!]!</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  variantDatasetJobList {
+    id
+    parent_database_id
+    dataset_id
+    dataset_name
+    dataset_description
+    state
+    num_of_samples
+    submitted_date
+    start_date
+    end_date
+    filter_applied {
+      sample_filter {
+        pheno_filter {
+          string_filters { name values }
+          num_filters { name greater_or_equal_than lower_or_equal_than }
+          bool_filters { name value }
+        }
+      }
+      variant_filter {
+        variant_format_filter {
+          num_filters { name greater_or_equal_than lower_or_equal_than }
+        }
+      }
+    }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="allowedAnnotatorsForDatabaseJob">allowedAnnotatorsForDatabaseJob</h3>
+<p>Returns a list of valid annotator names that can be chosen when creating a new database. The values are
+defined in the backend application's configuration.</p>
+<h4>Parameters</h4>
+<ul><li>none.</li></ul>
+<p><strong>Returns:</strong> a list <code>[AnnotatorName]</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  allowedAnnotatorsForDatabaseJob
+}</code></pre>
+
+<h3 class="endpoint" id="allowedReferenceGenomesForDatabaseJob">allowedReferenceGenomesForDatabaseJob</h3>
+<p>Returns a list of valid reference genomes that can be chosen when creating a new database. The values
+are defined in the backend application's configuration.</p>
+<h4>Parameters</h4>
+<ul><li>none.</li></ul>
+<p><strong>Returns:</strong> a list <code>[ReferenceGenome]</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  allowedReferenceGenomesForDatabaseJob
+}</code></pre>
+
+<h3 class="endpoint" id="filterOptions">filterOptions</h3>
+<p>Returns the available filter options for a given database (phenotype, FORMAT, INFO, and frequency).
+Used to build the filter for <code>submitNewDataset</code>.</p>
+<h4>Parameters</h4>
+<ul><li><code>database_id</code> (String, <span class="req">required</span>): database ID.</li></ul>
+<p><strong>Returns:</strong> a <code>DatasetFilterOptions</code> object (non-null). &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  filterOptions(database_id: <span class="tok-str">"1750963050105451620"</span>) {
+    pheno_filter_options {
+      string_filters { name distinct_values fraction_non_missing }
+      num_filters { name min_value max_value fraction_non_missing }
+      bool_filters { name fraction_non_missing }
+    }
+    variant_format_filter_options { string_filters num_filters bool_filters }
+    variant_info_filter_options {
+      string_filters { name distinct_values fraction_non_missing }
+      num_filters { name min_value max_value fraction_non_missing }
+      bool_filters { name fraction_non_missing }
+    }
+    variant_frequencies_filter_options { string_filters num_filters bool_filters }
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="remainingSampleCount">remainingSampleCount</h3>
+<p>Returns the number of samples that would remain in the database after applying the given filter. Useful
+for a preview before creating a dataset.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>database_id</code> (String, <span class="req">required</span>): database ID.</li>
+  <li><code>filter</code> (DatasetFilterInput, <span class="req">required</span>): the filter to apply.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Int!</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  remainingSampleCount(
+    database_id: <span class="tok-str">"1750963050105451620"</span>
+    filter: {
+      sample_filter: {
+        pheno_filter: {
+          string_filters: []
+          num_filters: []
+          bool_filters: [{ name: <span class="tok-str">"smoker"</span>, value: true }]
+        }
+      }
+      variant_filter: {
+        variant_format_filter: {
+          string_filters: []
+          num_filters: [{ name: <span class="tok-str">"DP"</span>, greater_or_equal_than: 20 }]
+          bool_filters: []
+        }
+        variant_info_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+        variant_frequencies_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+      }
+    }
+  )
+}</code></pre>
+
+<h3 class="endpoint" id="remainingSamples">remainingSamples</h3>
+<p>Returns the list of sample IDs that would remain in the database after applying the given filter.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>database_id</code> (String, <span class="req">required</span>): database ID.</li>
+  <li><code>filter</code> (DatasetFilterInput, <span class="req">required</span>): the filter to apply.</li>
+</ul>
+<p><strong>Returns:</strong> a list <code>[String]!</code>. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">query</span> {
+  remainingSamples(
+    database_id: <span class="tok-str">"1750963050105451620"</span>
+    filter: {
+      sample_filter: {
+        pheno_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+      }
+      variant_filter: {
+        variant_format_filter: {
+          string_filters: []
+          num_filters: [{ name: <span class="tok-str">"GQ"</span>, greater_or_equal_than: 20 }]
+          bool_filters: []
+        }
+        variant_info_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+        variant_frequencies_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+      }
+    }
+  )
+}</code></pre>
+
+<h2 class="section">Mutations</h2>
+
+<h3 class="endpoint" id="submitNewDatabase">submitNewDatabase</h3>
+<p>Submits a job to create a new variant database from the provided arguments.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>donors_info_csv_path</code> (String, <span class="req">required</span>): path to the donors info CSV file.</li>
+  <li><code>gvcf_folder_path</code> (String, <span class="req">required</span>): path to the folder with gVCF and tabix files.</li>
+  <li><code>gvcf_file_extension</code> (String, <span class="req">required</span>): extension of the gVCF files to look for (e.g. <code>g.vcf.gz</code>).</li>
+  <li><code>ref_genome</code> (String, <span class="req">required</span>): reference genome used (e.g. <code>GRCh38</code>).</li>
+  <li><code>description</code> (String, <span class="req">required</span>): string description of the database.</li>
+  <li><code>name</code> (String, <span class="req">required</span>): string name of the database.</li>
+  <li><code>database_version</code> (String, <span class="req">required</span>): string version of the database.</li>
+  <li><code>male_str</code> (String, <span class="req">required</span>): string representing the male sex in the <code>sex</code> column of the CSV (e.g. <code>M</code>).</li>
+  <li><code>female_str</code> (String, <span class="req">required</span>): string representing the female sex in the <code>sex</code> column of the CSV (e.g. <code>F</code>).</li>
+  <li><code>genome_str</code> (String, <span class="req">required</span>): string representing the <em>genome</em> type in the <code>type</code> column of the CSV (e.g. <code>g</code>).</li>
+  <li><code>exome_str</code> (String, <span class="req">required</span>): string representing the <em>exome</em> type in the <code>type</code> column of the CSV (e.g. <code>e</code>).</li>
+  <li><code>excluded_pheno_filter_fields</code> ([String!]!, <span class="req">required</span>): list of CSV column names that should not be used as phenotype filter options.</li>
+  <li><code>annotator_name</code> (String, <span class="req">required</span>): name of the variant annotator to use (e.g. <code>nirvana</code>, <code>vep</code>) — currently only <code>nirvana</code> is supported.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Boolean</code> — <code>true</code> if the submission was successful. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">mutation</span> {
+  submitNewDatabase(
+    donors_info_csv_path: <span class="tok-str">"input/gvcf/info.csv"</span>
+    gvcf_folder_path: <span class="tok-str">"input/gvcf"</span>
+    gvcf_file_extension: <span class="tok-str">"g.vcf.gz"</span>
+    ref_genome: <span class="tok-str">"GRCh38"</span>
+    description: <span class="tok-str">"Testing database for 2 samples"</span>
+    name: <span class="tok-str">"Testing database for 2 samples."</span>
+    database_version: <span class="tok-str">"0.0"</span>
+    male_str: <span class="tok-str">"M"</span>
+    female_str: <span class="tok-str">"F"</span>
+    genome_str: <span class="tok-str">"g"</span>
+    exome_str: <span class="tok-str">"e"</span>
+    excluded_pheno_filter_fields: [<span class="tok-str">"sample_id"</span>, <span class="tok-str">"patient_id"</span>]
+    annotator_name: <span class="tok-str">"nirvana"</span>
+  )
+}</code></pre>
+
+<h3 class="endpoint" id="submitNewDataset">submitNewDataset</h3>
+<p>Submits a job to create a new dataset from the given database according to the specified filter.</p>
+<h4>Parameters</h4>
+<ul>
+  <li><code>parent_database_id</code> (String, <span class="req">required</span>): ID of the database the dataset is created from.</li>
+  <li><code>dataset_name</code> (String, <span class="req">required</span>): string name of the dataset.</li>
+  <li><code>description</code> (String, <span class="req">required</span>): string description of the dataset.</li>
+  <li><code>dataset_filter</code> (DatasetFilterInput, <span class="req">required</span>): the filter applied to the database.</li>
+  <li><code>dataset_version</code> (String, <span class="req">required</span>): string version of the dataset.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Boolean</code> — <code>true</code> if the submission was successful. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">mutation</span> {
+  submitNewDataset(
+    parent_database_id: <span class="tok-str">"1750963050105451620"</span>
+    dataset_name: <span class="tok-str">"2 samples 1000genome"</span>
+    description: <span class="tok-str">"All 2 samples 1000genome, DP > 20, GQ > 20"</span>
+    dataset_version: <span class="tok-str">"0.0"</span>
+    dataset_filter: {
+      sample_filter: {
+        pheno_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+      }
+      variant_filter: {
+        variant_format_filter: {
+          string_filters: []
+          num_filters: [
+            { name: <span class="tok-str">"DP"</span>, greater_or_equal_than: 20 }
+            { name: <span class="tok-str">"GQ"</span>, greater_or_equal_than: 20 }
+          ]
+          bool_filters: []
+        }
+        variant_info_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+        variant_frequencies_filter: { string_filters: [], num_filters: [], bool_filters: [] }
+      }
+    }
+  )
+}</code></pre>
+
+<h3 class="endpoint" id="cancelPendingJob">cancelPendingJob</h3>
+<p>If the job is still in the <code>PENDING</code> state, sets its state to <code>CANCELLED</code>.</p>
+<h4>Parameters</h4>
+<ul><li><code>job_id</code> (String, <span class="req">required</span>): ID of the job to cancel.</li></ul>
+<p><strong>Returns:</strong> <code>Boolean</code> — <code>true</code> if the request was successful. &nbsp; <strong>Auth:</strong> <span class="tag">user</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">mutation</span> {
+  cancelPendingJob(job_id: <span class="tok-str">"1751893603806490480"</span>)
+}</code></pre>
+
+<h3 class="endpoint" id="deleteDataset">deleteDataset</h3>
+<p>Deletes a variant dataset — the dataset data is actually removed from the variant data storage.</p>
+<h4>Parameters</h4>
+<ul><li><code>dataset_id</code> (String, <span class="req">required</span>): ID of the variant dataset to delete.</li></ul>
+<p><strong>Returns:</strong> <code>Boolean</code> — <code>true</code> if the request was successful. &nbsp; <strong>Auth:</strong> <span class="tag">user + admin</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">mutation</span> {
+  deleteDataset(dataset_id: <span class="tok-str">"1751893603806432274"</span>)
+}</code></pre>
+
+<h3 class="endpoint" id="setDatasetPublic">setDatasetPublic</h3>
+<p>Sets the variant dataset's <code>public</code> attribute to <code>true</code>. If the dataset is already
+public, no error is raised.</p>
+<h4>Parameters</h4>
+<ul><li><code>dataset_id</code> (String, <span class="req">required</span>): ID of the variant dataset to set as public.</li></ul>
+<p><strong>Returns:</strong> a <code>DatasetInfo</code> object — the updated dataset metadata. &nbsp; <strong>Auth:</strong> <span class="tag">user + admin</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">mutation</span> {
+  setDatasetPublic(dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    dataset_id
+    dataset_name
+    public
+  }
+}</code></pre>
+
+<h3 class="endpoint" id="setDatasetPrivate">setDatasetPrivate</h3>
+<p>Sets the variant dataset's <code>public</code> attribute to <code>false</code>. If the dataset is already
+private, no error is raised.</p>
+<h4>Parameters</h4>
+<ul><li><code>dataset_id</code> (String, <span class="req">required</span>): ID of the variant dataset to set as private.</li></ul>
+<p><strong>Returns:</strong> a <code>DatasetInfo</code> object — the updated dataset metadata. &nbsp; <strong>Auth:</strong> <span class="tag">user + admin</span>.</p>
+<div class="example-label">Example query</div>
+<pre><code><span class="tok-kw">mutation</span> {
+  setDatasetPrivate(dataset_id: <span class="tok-str">"1751893603806432274"</span>) {
+    dataset_id
+    dataset_name
+    public
+  }
+}</code></pre>
+
+<h2 class="section" id="hardening">Hardening &amp; Limits</h2>
+<p>The following cross-cutting protection applies to every query and mutation. It is controlled by the
+<code>graphql.max_root_fields</code> configuration value in the backend, not by the schema.</p>
+<ul>
+  <li><strong>Root-field breadth limit</strong> — a single operation is capped at
+  <code>graphql.max_root_fields</code> effective root fields (aliases are counted individually;
+  fragment/inline-fragment spreads are expanded before counting; default <code>15</code>). Operations
+  over the limit are rejected at validation time with a <code>GraphQLError</code>, before any resolver
+  runs — this guards against a single authenticated request aliasing the same expensive resolver hundreds
+  of times.</li>
+</ul>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,390 @@
+# CzechGenome GraphQL schema (introspected from https://czechgenome.cz:45502/graphql)
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+enum AnnotatorName {
+  nirvana
+  vep
+}
+
+enum JobState {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum PopulationSourceType {
+  frequencies_genome_allele_stats
+  frequencies_exome_allele_stats
+  frequencies_gnomad
+  frequencies_gnomad_exom
+  frequencies_oneKg
+}
+
+enum ReferenceGenome {
+  GRCh38
+  GRCh37
+}
+
+enum SourceType {
+  exome
+  genome
+}
+
+input BoolFilterInput {
+  name: String!
+  value: Boolean!
+}
+
+input DatasetFilterInput {
+  sample_filter: SampleFilterInput
+  variant_filter: VariantFilterInput
+}
+
+input FilterInput {
+  string_filters: [StringFilterInput!]!
+  num_filters: [NumFilterInput!]!
+  bool_filters: [BoolFilterInput!]!
+}
+
+input NumFilterInput {
+  name: String!
+  greater_or_equal_than: Float
+  lower_or_equal_than: Float
+}
+
+input SampleFilterInput {
+  pheno_filter: FilterInput
+}
+
+input StringFilterInput {
+  name: String!
+  values: [String!]!
+}
+
+input VariantFilterInput {
+  variant_format_filter: FilterInput
+  variant_info_filter: FilterInput
+  variant_frequencies_filter: FilterInput
+}
+
+type AlleleStat {
+  allele_count: Int
+  allele_number: Int
+  homozygote_count: Int
+  allele_frequency: Float
+}
+
+type BoolFilter {
+  name: String!
+  value: Boolean!
+}
+
+type Coverage {
+  pos: Int
+  mean: Float
+}
+
+type DatabaseInfo {
+  database_id: ID
+  database_name: String
+  version: String
+  description: String
+  reference_genome: String
+  created_date: String
+  num_of_samples: Int
+  variant_count: Int
+  filter_options: DatasetFilterOptions
+  public: Boolean
+}
+
+type DatasetFilter {
+  sample_filter: SampleFilter
+  variant_filter: VariantFilter
+}
+
+type DatasetFilterOptions {
+  pheno_filter_options: PhenoFilterOptions!
+  variant_format_filter_options: VariantFormatFilterOptions!
+  variant_frequencies_filter_options: VariantFrequenciesFilterOptions!
+  variant_info_filter_options: VariantInfoFilterOptions!
+}
+
+type DatasetInfo {
+  dataset_id: String!
+  parent_database_id: String!
+  dataset_name: String
+  version: String
+  description: String
+  reference_genome: String
+  gene_count: Int
+  variant_count: Int
+  transcript_count: Int
+  created_date: String
+  num_of_samples: Int
+  num_of_samples_xx: Int
+  num_of_samples_xy: Int
+  filter_applied: DatasetFilter
+  public: Boolean
+}
+
+type Filter {
+  string_filters: [StringFilter!]!
+  num_filters: [NumFilter!]!
+  bool_filters: [BoolFilter!]!
+}
+
+type Gene {
+  gene_id: String!
+  gene_symbol: String
+  name: String
+  chrom: String!
+  start: Int!
+  stop: Int!
+  variants: [Variant]
+  canonical_transcript_id: String
+  coverage_genome: [Coverage]
+  coverage_exome: [Coverage]
+  transcript_ids: [String]
+}
+
+type GeneQueryResult {
+  gene_id: String!
+  gene_symbol: String
+}
+
+type Histogram {
+  bin_edges: [String]
+  bin_freq: [Float]
+}
+
+type InfoBoolFilterOptions {
+  name: String!
+  fraction_non_missing: Float!
+}
+
+type InfoNumFilterOptions {
+  name: String!
+  min_value: Float
+  max_value: Float
+  fraction_non_missing: Float!
+}
+
+type InfoStringFilterOptions {
+  name: String!
+  distinct_values: [String]!
+  fraction_non_missing: Float!
+}
+
+type Mutation {
+  submitNewDatabase(donors_info_csv_path: String!, gvcf_folder_path: String!, gvcf_file_extension: String!, ref_genome: String!, description: String!, name: String!, database_version: String!, male_str: String!, female_str: String!, genome_str: String!, exome_str: String!, excluded_pheno_filter_fields: [String!]!, annotator_name: String!): Boolean
+  submitNewDataset(parent_database_id: String!, dataset_name: String!, description: String!, dataset_filter: DatasetFilterInput!, dataset_version: String!): Boolean
+  cancelPendingJob(job_id: String!): Boolean
+  deleteDataset(dataset_id: String!): Boolean
+  setDatasetPublic(dataset_id: String!): DatasetInfo
+  setDatasetPrivate(dataset_id: String!): DatasetInfo
+}
+
+type NumFilter {
+  name: String!
+  greater_or_equal_than: Float
+  lower_or_equal_than: Float
+}
+
+type PhenoBoolFilterOptions {
+  name: String!
+  fraction_non_missing: Float!
+}
+
+type PhenoFilterOptions {
+  string_filters: [PhenoStringFilterOptions!]!
+  num_filters: [PhenoNumFilterOptions!]!
+  bool_filters: [PhenoBoolFilterOptions!]!
+}
+
+type PhenoNumFilterOptions {
+  name: String!
+  min_value: Float!
+  max_value: Float!
+  fraction_non_missing: Float!
+}
+
+type PhenoStringFilterOptions {
+  name: String!
+  distinct_values: [String]!
+  fraction_non_missing: Float!
+}
+
+type Population {
+  population_subtype: String
+  variant_id: String
+  allele_stats: AlleleStat
+}
+
+type PopulationFrequencies {
+  source: SourceType
+  population_source: PopulationSourceType
+  variant_id: String
+  populations: [Population]
+}
+
+type Query {
+  gene(gene_id: String, gene_symbol: String, dataset_id: String!): Gene
+  region(chrom: String!, start: Int!, stop: Int!, dataset_id: String!): Region
+  variant(variant_id: String!, dataset_id: String!): VariantDetails
+  transcript(transcript_id: String!, dataset_id: String!): Transcript
+  regionCount(chrom: String!, start: Int!, stop: Int!, dataset_id: String!): Int
+  searchSuggestions(query: String!, dataset_id: String!): SearchSuggestions
+  dataset(dataset_id: String): DatasetInfo
+  datasetList: [DatasetInfo!]!
+  database(database_id: String!): DatabaseInfo
+  databaseList: [DatabaseInfo!]!
+  variantDatabaseJobList: [VariantDatabaseJob!]!
+  variantDatasetJobList: [VariantDatasetJob!]!
+  allowedAnnotatorsForDatabaseJob: [AnnotatorName]
+  allowedReferenceGenomesForDatabaseJob: [ReferenceGenome]
+  filterOptions(database_id: String!): DatasetFilterOptions!
+  remainingSampleCount(database_id: String!, filter: DatasetFilterInput!): Int!
+  remainingSamples(database_id: String!, filter: DatasetFilterInput!): [String]!
+}
+
+type Region {
+  chrom: String!
+  start: Int!
+  stop: Int!
+  gene_ids: [String]
+  gene_symbols: [String]
+  coverage_genome: [Coverage]
+  coverage_exome: [Coverage]
+  variants: [Variant]
+}
+
+type SampleFilter {
+  pheno_filter: Filter
+}
+
+type SearchSuggestions {
+  variant_ids: [String!]!
+  gene_ids: [String!]!
+  gene_symbols: [String!]!
+  transcript_ids: [String!]!
+}
+
+type StringFilter {
+  name: String!
+  values: [String!]!
+}
+
+type Transcript {
+  transcript_id: String!
+  chrom: String!
+  start: Int!
+  stop: Int!
+  gene_id: String
+  gene_symbol: String
+  coverage_genome: [Coverage]
+  coverage_exome: [Coverage]
+  variants: [Variant]
+}
+
+type TranscriptConsequence {
+  transcript_id: String!
+  gene_id: String!
+  gene_symbol: String
+  consequence: [String]
+  is_canonical: Boolean
+  hgvsp: String
+  hgvsc: String
+}
+
+type Variant {
+  variant_id: String!
+  chrom: String!
+  pos: Int!
+  ref: String!
+  alt: String!
+  length: Int
+  transcript_id_canonical: [String]
+  transcript_consequence_major: TranscriptConsequence
+  rsids: [String]
+  clinical_significance: [String]
+  source: [SourceType]
+  gene_ids: [String]
+  gene_symbols: [String]
+  czechgenome_genome_frequencies: [Population]
+}
+
+type VariantDatabaseJob {
+  id: String!
+  database_id: String!
+  database_name: String!
+  database_description: String!
+  state: JobState!
+  submitted_date: String!
+  start_date: String
+  end_date: String
+}
+
+type VariantDatasetJob {
+  id: String!
+  parent_database_id: String!
+  dataset_id: String
+  dataset_name: String!
+  dataset_description: String!
+  filter_applied: DatasetFilter
+  num_of_samples: Int!
+  state: JobState!
+  submitted_date: String!
+  start_date: String
+  end_date: String
+}
+
+type VariantDetails {
+  variant_id: String!
+  chrom: String!
+  pos: Int!
+  ref: String!
+  alt: String!
+  length: Int
+  source: [SourceType]
+  transcript_consequence_major: TranscriptConsequence
+  transcript_consequence: [TranscriptConsequence]
+  rsids: [String]
+  coverage_genome: Coverage
+  coverage_exome: Coverage
+  population_frequencies: [PopulationFrequencies]
+  age_distribution_exome: Histogram
+  age_distribution_genome: Histogram
+  clinical_significance: [String]
+  gene_ids: [String]
+  gene_symbols: [String]
+}
+
+type VariantFilter {
+  variant_format_filter: Filter
+  variant_info_filter: Filter
+  variant_frequencies_filter: Filter
+}
+
+type VariantFormatFilterOptions {
+  string_filters: [String!]!
+  num_filters: [String!]!
+  bool_filters: [String!]!
+}
+
+type VariantFrequenciesFilterOptions {
+  string_filters: [String!]!
+  num_filters: [String!]!
+  bool_filters: [String!]!
+}
+
+type VariantInfoFilterOptions {
+  string_filters: [InfoStringFilterOptions!]!
+  num_filters: [InfoNumFilterOptions!]!
+  bool_filters: [InfoBoolFilterOptions!]!
+}
+
