@@ -28,6 +28,21 @@ authors:
   - family-names: "Hajdúch"
     given-names: "Marián"
     affiliation: "Palacký University Olomouc"
+references:
+  - type: data
+    title: "CzechGenome — Healthy Reference Panel: aggregated whole-genome variant allele frequencies of the Czech population (v2.2)"
+    version: "2.2"
+    doi: "10.5281/zenodo.24699050"
+    url: "https://czechgenome.cz"
+    authors:
+      - name: "The CzechGenome authors"
+  - type: data
+    title: "CzechGenome — Lung-Cancer-Screening Cohort: aggregated whole-genome variant allele frequencies (v1.0)"
+    version: "1.0"
+    doi: "10.5281/zenodo.24699108"
+    url: "https://czechgenome.cz"
+    authors:
+      - name: "The CzechGenome authors"
 preferred-citation:
   type: article
   title: "CzechGenome: the open reference database of genomic variants of the Czech population based on whole-genome sequencing"

@@ -5,17 +5,55 @@
   "license": "MIT",
   "language": "eng",
   "creators": [
-    {"name": "Dvorský, Bohuslav", "affiliation": "Czech Technical University in Prague; Palacký University Olomouc"},
-    {"name": "Komárková, Mariana", "affiliation": "Czech Technical University in Prague"},
-    {"name": "Klempíř, Ondřej", "affiliation": "Czech Technical University in Prague"},
-    {"name": "Krupička, Radim", "affiliation": "Czech Technical University in Prague"},
-    {"name": "Hajdúch, Marián", "affiliation": "Palacký University Olomouc"}
+    {
+      "name": "Dvorský, Bohuslav",
+      "affiliation": "Czech Technical University in Prague; Palacký University Olomouc"
+    },
+    {
+      "name": "Komárková, Mariana",
+      "affiliation": "Czech Technical University in Prague"
+    },
+    {
+      "name": "Klempíř, Ondřej",
+      "affiliation": "Czech Technical University in Prague"
+    },
+    {
+      "name": "Krupička, Radim",
+      "affiliation": "Czech Technical University in Prague"
+    },
+    {
+      "name": "Hajdúch, Marián",
+      "affiliation": "Palacký University Olomouc"
+    }
   ],
   "keywords": [
-    "CzechGenome", "population genomics", "allele frequency", "whole-genome sequencing",
-    "Czech population", "GraphQL", "Hail", "reproducibility", "ACMG secondary findings"
+    "CzechGenome",
+    "population genomics",
+    "allele frequency",
+    "whole-genome sequencing",
+    "Czech population",
+    "GraphQL",
+    "Hail",
+    "reproducibility",
+    "ACMG secondary findings"
   ],
   "related_identifiers": [
-    {"relation": "isSupplementTo", "identifier": "https://czechgenome.cz", "resource_type": "dataset"}
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.24699050",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.24699108",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "relation": "isSupplementTo",
+      "identifier": "https://czechgenome.cz",
+      "resource_type": "dataset"
+    }
   ]
 }
