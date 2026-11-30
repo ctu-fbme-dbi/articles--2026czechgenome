@@ -1,0 +1,21 @@
+{
+  "upload_type": "software",
+  "title": "CzechGenome companion code: reproducible analyses via the public API and open allele-frequency aggregation",
+  "description": "<p>Companion code for the article <em>CzechGenome: the open reference database of genomic variants of the Czech population based on whole-genome sequencing</em>.</p><ul><li><code>notebooks/</code> and <code>cg_api.py</code>: reproduce the variant-discovery, founder-variant and ACMG SF v3.2 secondary-findings analyses against the public CzechGenome GraphQL API (healthy reference panel, dataset 17943173225813350758 v2.2).</li><li><code>aggregation/</code>: an open Hail script that recomputes the published per-variant allele statistics (AC, AN, AF, homozygote count) from single-sample gVCFs; validated as identical to the CzechGenome export on chromosome 22.</li><li><code>api/</code>: GraphQL schema and API documentation.</li></ul><p>The code is MIT-licensed. The aggregated CzechGenome data are accessed through https://czechgenome.cz under the IMTM data use terms; no individual-level data are included.</p>",
+  "license": "MIT",
+  "language": "eng",
+  "creators": [
+    {"name": "Dvorský, Bohuslav", "affiliation": "Czech Technical University in Prague; Palacký University Olomouc"},
+    {"name": "Komárková, Mariana", "affiliation": "Czech Technical University in Prague"},
+    {"name": "Klempíř, Ondřej", "affiliation": "Czech Technical University in Prague"},
+    {"name": "Krupička, Radim", "affiliation": "Czech Technical University in Prague"},
+    {"name": "Hajdúch, Marián", "affiliation": "Palacký University Olomouc"}
+  ],
+  "keywords": [
+    "CzechGenome", "population genomics", "allele frequency", "whole-genome sequencing",
+    "Czech population", "GraphQL", "Hail", "reproducibility", "ACMG secondary findings"
+  ],
+  "related_identifiers": [
+    {"relation": "isSupplementTo", "identifier": "https://czechgenome.cz", "resource_type": "dataset"}
+  ]
+}

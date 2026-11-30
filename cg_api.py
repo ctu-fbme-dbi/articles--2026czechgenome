@@ -5,8 +5,10 @@ CzechGenome results: cohort/dataset metadata and per-variant / per-gene /
 per-region allele frequencies (Czech cohort + gnomAD v4 + 1000 Genomes).
 
 Endpoint : https://czechgenome.cz:45502/graphql
-Auth     : a guest Bearer token (read-only). Set env var ``CG_TOKEN`` to
-           override the bundled public guest token.
+Auth     : a read-only guest Bearer token. By default the client fetches a fresh one
+           from the portal's public ``/auth/guest_token`` endpoint (the same token
+           the czechgenome.cz web browser uses for anonymous visitors) and renews it
+           when it expires. Set env var ``CG_TOKEN`` to use your own token instead.
 
 Datasets (``dataset_id`` values are the underlying index ids):
     17943173225813350758  healthy reference panel       v2.2, 1570 WGS  <- primary panel
@@ -34,14 +36,10 @@ except Exception:  # pragma: no cover
 
 ENDPOINT = os.environ.get("CG_ENDPOINT", "https://czechgenome.cz:45502/graphql")
 
-# Public guest token shipped with the CzechGenome publication (read-only, GUEST
-# role). Override via the CG_TOKEN environment variable if you have your own.
-DEFAULT_GUEST_TOKEN = (
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
-    "eyJ1c2VyX2luZm8iOnsibmFtZSI6IkdVRVNUIiwidXNlcl9pZCI6IkdVRVNUIiwicm9sZXMiOlsiR1VFU1QiXX0s"
-    "ImV4cCI6MTc4NDgwNzk2M30."
-    "PysorEYRnkHX_zd-aMJOUUbi5tY0bkUAh5XpDDACRd4"
-)
+# Public endpoint that issues short-lived, read-only guest tokens (GUEST role; public
+# datasets only). No account is needed.
+GUEST_TOKEN_URL = os.environ.get(
+    "CG_GUEST_TOKEN_URL", ENDPOINT.rsplit("/graphql", 1)[0] + "/auth/guest_token")
 
 # Dataset ids.
 HEALTHY = "17943173225813350758"  # dataset v2.2, 1570 WGS healthy reference panel
@@ -81,42 +79,70 @@ def token_is_expired(token: str, skew: int = 0) -> bool:
     return exp is not None and time.time() + skew >= exp
 
 
+def fetch_guest_token(timeout: int = 60, verify_tls: bool = False) -> str:
+    """Get a fresh read-only guest token from the portal."""
+    r = requests.get(GUEST_TOKEN_URL, timeout=timeout, verify=verify_tls)
+    if r.status_code in (401, 403):
+        raise AuthError(f"The portal refused to issue a guest token (HTTP {r.status_code}).")
+    r.raise_for_status()
+    return r.json()["value"]
+
+
 class CzechGenomeAPI:
     """Thin GraphQL wrapper with retry/backoff (the host can be slow)."""
 
     def __init__(self, token: Optional[str] = None, timeout: int = 120,
                  verify_tls: bool = False):
-        self.token = token or os.environ.get("CG_TOKEN") or DEFAULT_GUEST_TOKEN
-        if token_is_expired(self.token):
-            exp = time.strftime("%Y-%m-%d", time.gmtime(token_expiry(self.token)))
-            warnings.warn(
-                f"The CzechGenome bearer token expired on {exp}; the API will answer every "
-                "request with HTTP 403. Set the CG_TOKEN environment variable to a current "
-                "token, or request one from the portal at https://czechgenome.cz.",
-                RuntimeWarning, stacklevel=2)
         self.timeout = timeout
+        self.verify_tls = verify_tls
         self.session = requests.Session()
-        self.session.headers.update({
-            "Authorization": f"Bearer {self.token}",
-            "Content-Type": "application/json",
-        })
+        self.session.headers.update({"Content-Type": "application/json"})
         self.session.verify = verify_tls
+        user_token = token or os.environ.get("CG_TOKEN")
+        # A token we fetched ourselves can be renewed; a user-supplied one cannot.
+        self.auto_token = not user_token
+        if user_token:
+            if token_is_expired(user_token):
+                exp = time.strftime("%Y-%m-%d", time.gmtime(token_expiry(user_token)))
+                warnings.warn(
+                    f"The supplied CzechGenome token expired on {exp}; the API will answer "
+                    "every request with HTTP 403. Unset CG_TOKEN to use an automatically "
+                    "fetched guest token instead.", RuntimeWarning, stacklevel=2)
+            self._set_token(user_token)
+        else:
+            self._set_token(fetch_guest_token(timeout, verify_tls))
+
+    def _set_token(self, token: str) -> None:
+        self.token = token
+        self.session.headers["Authorization"] = f"Bearer {token}"
+
+    def _renew_token(self) -> None:
+        self._set_token(fetch_guest_token(self.timeout, self.verify_tls))
 
     def query(self, query: str, variables: Optional[Dict[str, Any]] = None,
               retries: int = 4) -> Dict[str, Any]:
         """Run a GraphQL query, returning the ``data`` object. Raises on errors."""
         payload = {"query": query, "variables": variables or {}}
         last_exc: Optional[Exception] = None
+        renewed = False
         for attempt in range(retries):
             try:
+                if self.auto_token and token_is_expired(self.token, skew=60):
+                    self._renew_token()
                 r = self.session.post(ENDPOINT, json=payload, timeout=self.timeout)
+                if r.status_code in (401, 403) and self.auto_token and not renewed:
+                    renewed = True       # guest token revoked/expired early: renew once
+                    self._renew_token()
+                    r = self.session.post(ENDPOINT, json=payload, timeout=self.timeout)
                 if r.status_code in (401, 403):
                     exp = token_expiry(self.token)
                     when = time.strftime("%Y-%m-%d", time.gmtime(exp)) if exp else "unknown"
                     raise AuthError(
                         f"CzechGenome API refused the request (HTTP {r.status_code}). The "
-                        f"bearer token in use expires/expired on {when}. Set CG_TOKEN to a "
-                        "current token; see the repository README.")
+                        f"bearer token in use expires/expired on {when}. "
+                        + ("A freshly issued guest token was refused too; the dataset may not "
+                           "be public." if self.auto_token else
+                           "Unset CG_TOKEN to use an automatically fetched guest token."))
                 r.raise_for_status()
                 body = r.json()
                 if body.get("errors"):
@@ -205,23 +231,20 @@ def has_pathogenic(clinical_significance: Optional[List[str]]) -> bool:
 
 
 def smoke_check() -> int:
-    """Verify the bundled/CG_TOKEN credentials still work. Returns a process exit code.
+    """Check that the API is reachable and the datasets used here are served.
 
-    Run as ``python cg_api.py`` before relying on the notebooks: the guest token shipped
-    with the paper carries an expiry date, and once it passes every query returns 403.
+    Run as ``python cg_api.py`` before the notebooks. Returns a process exit code.
     """
-    api = CzechGenomeAPI()
-    exp = token_expiry(api.token)
-    when = time.strftime("%Y-%m-%d", time.gmtime(exp)) if exp else "unknown"
     print(f"endpoint : {ENDPOINT}")
-    print(f"token    : expires {when}"
-          + ("  << EXPIRED" if token_is_expired(api.token) else ""))
     try:
+        api = CzechGenomeAPI()
+        exp = token_expiry(api.token)
+        when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(exp)) if exp else "unknown"
+        print(f"token    : {'guest (auto-fetched)' if api.auto_token else 'CG_TOKEN'}, "
+              f"expires {when}" + ("  << EXPIRED" if token_is_expired(api.token) else ""))
         datasets = api.dataset_list()
     except Exception as exc:  # noqa: BLE001 - this is the reporting path
         print(f"FAILED   : {type(exc).__name__}: {exc}")
-        print("\nSet CG_TOKEN to a current token and re-run:")
-        print('  CG_TOKEN="<jwt>" python cg_api.py')
         return 1
     print(f"OK       : {len(datasets)} dataset(s) reachable")
     for d in datasets:

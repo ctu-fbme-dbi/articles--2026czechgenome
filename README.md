@@ -13,29 +13,16 @@ required.
 ## The API
 
 - **Endpoint:** `https://czechgenome.cz:45502/graphql`
-- **Auth:** a read-only **guest** bearer token (JWT, `GUEST` role). It is bundled in
-  `cg_api.py` as the default so the notebooks run out of the box. To use your own token,
-  set the `CG_TOKEN` environment variable.
+- **Auth:** a read-only **guest** bearer token (JWT, `GUEST` role, public datasets only).
+  `cg_api.py` fetches a fresh one automatically from the portal's public
+  `https://czechgenome.cz:45502/auth/guest_token` endpoint (the same token the web browser uses
+  for anonymous visitors) and renews it when it expires, so no account or token setup is needed.
+  To use your own token instead, set the `CG_TOKEN` environment variable. Check connectivity
+  before you start:
 
-> [!IMPORTANT]
-> **The bundled guest token carries an expiry date, and the one shipped here expired on
-> 2026-07-23.** Once it lapses the API answers every request with HTTP 403 and the
-> notebooks cannot run. Check before you start:
->
-> ```bash
-> python cg_api.py          # prints the token expiry and tries one live query
-> ```
->
-> If it reports `EXPIRED`, request a current guest token from
-> [czechgenome.cz](https://czechgenome.cz) and pass it through the environment:
->
-> ```bash
-> CG_TOKEN="<jwt>" python cg_api.py
-> CG_TOKEN="<jwt>" jupyter lab
-> ```
->
-> Maintainers: re-issue the bundled token and re-run `python cg_api.py` before every
-> release, and treat a non-zero exit as release-blocking.
+  ```bash
+  python cg_api.py          # fetches a guest token and lists the reachable datasets
+  ```
 - It is a [gnomAD-browser](https://gnomad.broadinstitute.org/)-style API: you query by
   `dataset`, `gene`, `region`, or `variant`. Two aggregated cohorts are exposed:
   - `17943173225813350758` — healthy reference panel, dataset **v2.2** (1,570 WGS: 495 XX / 1,075 XY) — the primary panel used here.
@@ -44,8 +31,7 @@ required.
 > [!NOTE]
 > The notebooks and `data/` files target healthy-panel dataset **v2.2**
 > (`17943173225813350758`), which supersedes the earlier healthy-panel release used in
-> preliminary drafts. They have not yet been executed against v2.2: run them once v2.2 is public on
-> the portal and a current guest token is set (see above).
+> preliminary drafts.
 
 Each variant carries Czech-cohort allele statistics plus gnomAD v4 (genome + exome) and
 1000 Genomes phase-3 frequencies.
@@ -111,6 +97,19 @@ on log10 AF.
 - Population comparisons must use **combined** gnomAD genome+exome NFE; the genome-only
   denominator is far smaller and inflates fold-changes at the low-frequency floor.
 
+## How to cite
+
+Please cite the CzechGenome article and, when you use this code, the archived software release
+on Zenodo (DOI: *added with the first release*). Citation metadata are in
+[`CITATION.cff`](CITATION.cff) (GitHub: "Cite this repository"). The datasets have their own
+Zenodo records: healthy reference panel v2.2 (DOI: *pending*) and lung-cancer-screening cohort
+v1.0 (DOI: *pending*).
+
 ## License
 
-Released under the [MIT License](LICENSE) — Copyright (c) 2026 The CzechGenome authors.
+- **Code, notebooks and documentation:** [MIT License](LICENSE) — Copyright (c) 2026 The
+  CzechGenome authors.
+- **CzechGenome data** (everything the API returns, and `data/acmg_findings.csv`): property of IMTM, Palacký University Olomouc; academic and
+  non-commercial research use only, commercial use requires a license agreement with IMTM. See
+  [`DATA_USE_TERMS.md`](DATA_USE_TERMS.md). Contact: [www.imtm.cz](https://www.imtm.cz) |
+  info@imtm.cz.

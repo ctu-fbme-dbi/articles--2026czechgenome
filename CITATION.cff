@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the CzechGenome article (preferred citation) and this software."
+type: software
+title: "CzechGenome companion code: reproducible analyses via the public API and open allele-frequency aggregation"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/ctu-fbme-dbi/articles--2026czechgenome"
+url: "https://czechgenome.cz"
+# doi: <Zenodo concept DOI, add after the first release>
+keywords:
+  - CzechGenome
+  - population genomics
+  - allele frequency
+  - whole-genome sequencing
+authors:
+  - family-names: "Dvorský"
+    given-names: "Bohuslav"
+    affiliation: "Czech Technical University in Prague; Palacký University Olomouc"
+  - family-names: "Komárková"
+    given-names: "Mariana"
+    affiliation: "Czech Technical University in Prague"
+  - family-names: "Klempíř"
+    given-names: "Ondřej"
+    affiliation: "Czech Technical University in Prague"
+  - family-names: "Krupička"
+    given-names: "Radim"
+    affiliation: "Czech Technical University in Prague"
+  - family-names: "Hajdúch"
+    given-names: "Marián"
+    affiliation: "Palacký University Olomouc"
+preferred-citation:
+  type: article
+  title: "CzechGenome: the open reference database of genomic variants of the Czech population based on whole-genome sequencing"
+  # journal / year / doi: add on acceptance
+  authors:
+    - {family-names: "Dvorský", given-names: "Bohuslav"}
+    - {family-names: "Rožánková", given-names: "Zuzana"}
+    - {family-names: "Bendová", given-names: "Michaela"}
+    - {family-names: "Komárková", given-names: "Mariana"}
+    - {family-names: "Žižkovičová", given-names: "Patricie"}
+    - {family-names: "Srovnal", given-names: "Josef"}
+    - {family-names: "Klempíř", given-names: "Ondřej"}
+    - {family-names: "Pokorná", given-names: "Jana"}
+    - {family-names: "Pavliš", given-names: "Petr"}
+    - {family-names: "Šiška", given-names: "Bronislav"}
+    - {family-names: "Holuskova", given-names: "Iva"}
+    - {family-names: "Lošťák", given-names: "Jan"}
+    - {family-names: "Kašný", given-names: "Martin"}
+    - {family-names: "Kvapil", given-names: "Petr"}
+    - {family-names: "Krupička", given-names: "Radim"}
+    - {family-names: "Hajdúch", given-names: "Marián"}
