@@ -2,16 +2,18 @@ gene,label,disease,inheritance,tier,variant_id,rsid
 ATP7B,p.His1069Gln,Wilson disease,AR,enriched-established,13-51944145-G-T,rs76151636
 DHCR7,p.Trp151Ter,Smith-Lemli-Opitz syndrome,AR,enriched-established,11-71441401-C-T,rs11555217
 DNAJC30,p.Tyr51Cys,autosomal-recessive LHON,AR,enriched-established,7-73683272-T-C,rs61732167
-C8B,p.Arg428Ter,complement C8 deficiency,AR,enriched-established,1-56940965-G-A,rs41286844
-C2,c.841_849+19del (28-bp),complement C2 deficiency (type I),AR,enriched-established,6-31934288-ATGGTGGACAGGGTCAGGAATCAGGAGTC-A,rs9332736
 PAH,p.Arg408Trp,phenylketonuria,AR,enriched-established,12-102840493-G-A,rs5030858
 NBN,c.657_661del5,Nijmegen breakage syndrome / cancer risk,AR,enriched-established,8-89971213-ATTTGT-A,rs587776650
 CHEK2,p.Ile157Thr,hereditary cancer predisposition,AD (low-pen.),enriched-established,22-28725099-A-G,rs17879961
 GJB2,c.35delG,non-syndromic hearing loss (DFNB1),AR,enriched-established,13-20189546-AC-A,rs80338939
+HADHA,p.Glu510Gln,LCHAD deficiency,AR,enriched-established,2-26195184-C-G,rs137852769
+HEXA,p.Gly269Ser,late-onset GM2 gangliosidosis (Tay-Sachs),AR,enriched-candidate,15-72350518-C-T,rs121907954
+C2,c.841_849+19del (28-bp),complement C2 deficiency (type I),AR,enriched-candidate,6-31934288-ATGGTGGACAGGGTCAGGAATCAGGAGTC-A,rs9332736
+C8B,p.Arg428Ter,complement C8 deficiency,AR,enriched-candidate,1-56940965-G-A,rs41286844
 OTOG,p.Gln834Ter,hearing loss (DFNB18B),AR,enriched-candidate,11-17574890-C-T,rs554847663
 MPZL2,p.Ile24MetfsTer22,hearing loss (DFNB111),AR,enriched-candidate,11-118263083-CT-C,rs752672077
 CYP24A1,p.Arg396Trp,idiopathic infantile hypercalcaemia,AR,enriched-candidate,20-54158136-G-A,rs114368325
-TGM5,p.Gly114Cys,acral peeling skin syndrome,AR,enriched-candidate,15-43260151-C-A,rs112292549
+TGM5,p.Gly113Cys,acral peeling skin syndrome,AR,enriched-established,15-43260151-C-A,rs112292549
 EIF3F,p.Phe232Val,recessive intellectual disability,AR,enriched-candidate,11-7994466-T-G,rs141976414
 POLRMT,p.Pro810Ser,POLRMT-related disorder,AR,enriched-candidate,19-621270-G-A,rs201364510
 HFE,p.Cys282Tyr,hereditary haemochromatosis,AR,depleted,6-26092913-G-A,rs1800562
