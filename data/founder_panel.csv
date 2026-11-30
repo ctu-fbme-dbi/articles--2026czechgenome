@@ -10,14 +10,14 @@ rs61732167,DNAJC30,p.Y51C,slavic,E/Central-European recessive LHON founder (Sten
 rs113993960,CFTR,F508del,control,Most common CF allele in Europe,7-117559590-ATCT-A
 rs113993959,CFTR,p.G542X,control,Common CF allele,7-117587778-G-T
 rs80034486,CFTR,p.N1303K,control,"CF allele, elevated in some Slavic cohorts",7-117652877-C-G
-rs555607708,CHEK2,c.1100delC,control,Mainly North-European cancer founder,22-28695868-AG-A
-rs36053993,MUTYH,p.G396D,control,Pan-European MUTYH allele,1-45331556-C-T
-rs34612342,MUTYH,p.Y179C,control,Pan-European MUTYH allele,1-45332803-T-C
+rs555607708,CHEK2,c.1100delC,clined,Mainly North-European cancer founder,22-28695868-AG-A
+rs36053993,MUTYH,p.G396D,control,Pan-European Neolithic founder allele; no documented within-Europe gradient,1-45331556-C-T
+rs34612342,MUTYH,p.Y179C,control,Pan-European Neolithic founder allele; no documented within-Europe gradient,1-45332803-T-C
 rs1799945,HFE,p.H63D,control,Common European variant (~15%),6-26090951-C-G
-rs4988235,MCM6,-13910C>T (LCT persist.),control,Lactase persistence; ~0.5-0.6 in Slavs,2-135851076-G-A
-rs6025,F5,Leiden (p.R506Q),control,Factor V Leiden thrombophilia; common European ~3-5%,1-169549811-C-T
-rs28929474,SERPINA1,PiZ (p.E342K),control,Alpha-1-antitrypsin Z; common European ~2%,14-94378610-C-T
-rs1800562,HFE,p.C282Y,other,Hemochromatosis; LOWER in Slavs than NW Europe,6-26092913-G-A
+rs4988235,MCM6,-13910C>T (LCT persist.),clined,Lactase persistence; ~0.5-0.6 in Slavs,2-135851076-G-A
+rs6025,F5,Leiden (p.R506Q),slavic,"Documented high Czech frequency (published AF ~5%), above NFE and neighbouring Slavic populations",1-169549811-C-T
+rs28929474,SERPINA1,PiZ (p.E342K),clined,Alpha-1-antitrypsin Z; common European ~2%,14-94378610-C-T
+rs1800562,HFE,p.C282Y,clined,Hemochromatosis; LOWER in Slavs than NW Europe,6-26092913-G-A
 rs76763715,GBA,p.N370S,other,Ashkenazi Gaucher founder; expect not enriched,1-155235843-T-C
 rs387906309,HEXA,1278insTATC (Tay-Sachs),other,Ashkenazi founder; expect rare,15-72346579-G-GGATA
 rs77010898,CFTR,p.W1282X,other,Ashkenazi CF founder; expect rare in Slavs,7-117642566-G-A

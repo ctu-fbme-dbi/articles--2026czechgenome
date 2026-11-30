@@ -9,15 +9,18 @@ Auth     : a guest Bearer token (read-only). Set env var ``CG_TOKEN`` to
            override the bundled public guest token.
 
 Datasets (``dataset_id`` values are the underlying index ids):
-    17652777241484514962  "Healthy/apparently healthy"  ~1422 WGS  <- primary panel
-    17661357189059001598  lung-cancer screening cohort  ~403 WGS
+    17943173225813350758  healthy reference panel       v2.2, 1570 WGS  <- primary panel
+    17661357189059001598  lung-cancer screening cohort  v1.0, 403 WGS
 
 Only the standard library + ``requests`` are required.
 """
 from __future__ import annotations
 
+import base64
+import json
 import os
 import time
+import warnings
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -41,7 +44,7 @@ DEFAULT_GUEST_TOKEN = (
 )
 
 # Dataset ids.
-HEALTHY = "17652777241484514962"  # ~1422 WGS healthy reference panel
+HEALTHY = "17943173225813350758"  # dataset v2.2, 1570 WGS healthy reference panel
 LUNG = "17661357189059001598"     # ~403 WGS lung-cancer screening cohort
 
 # Population-source keys returned by the API (the "population_source" field).
@@ -54,12 +57,43 @@ ONEKG = "frequencies_oneKg"                    # 1000 Genomes
 PATHOGENIC_TERMS = {"pathogenic", "likely pathogenic"}
 
 
+class AuthError(RuntimeError):
+    """The API rejected our credentials. Retrying will not help."""
+
+
+def token_expiry(token: str) -> Optional[int]:
+    """Unix expiry timestamp from a JWT payload, or None if it cannot be read.
+
+    The payload is only base64url-encoded, not encrypted, so this needs no key and no
+    third-party JWT library.
+    """
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        exp = json.loads(base64.urlsafe_b64decode(payload)).get("exp")
+        return int(exp) if exp is not None else None
+    except Exception:  # noqa: BLE001 - a malformed token is simply "unknown expiry"
+        return None
+
+
+def token_is_expired(token: str, skew: int = 0) -> bool:
+    exp = token_expiry(token)
+    return exp is not None and time.time() + skew >= exp
+
+
 class CzechGenomeAPI:
     """Thin GraphQL wrapper with retry/backoff (the host can be slow)."""
 
     def __init__(self, token: Optional[str] = None, timeout: int = 120,
                  verify_tls: bool = False):
         self.token = token or os.environ.get("CG_TOKEN") or DEFAULT_GUEST_TOKEN
+        if token_is_expired(self.token):
+            exp = time.strftime("%Y-%m-%d", time.gmtime(token_expiry(self.token)))
+            warnings.warn(
+                f"The CzechGenome bearer token expired on {exp}; the API will answer every "
+                "request with HTTP 403. Set the CG_TOKEN environment variable to a current "
+                "token, or request one from the portal at https://czechgenome.cz.",
+                RuntimeWarning, stacklevel=2)
         self.timeout = timeout
         self.session = requests.Session()
         self.session.headers.update({
@@ -76,11 +110,20 @@ class CzechGenomeAPI:
         for attempt in range(retries):
             try:
                 r = self.session.post(ENDPOINT, json=payload, timeout=self.timeout)
+                if r.status_code in (401, 403):
+                    exp = token_expiry(self.token)
+                    when = time.strftime("%Y-%m-%d", time.gmtime(exp)) if exp else "unknown"
+                    raise AuthError(
+                        f"CzechGenome API refused the request (HTTP {r.status_code}). The "
+                        f"bearer token in use expires/expired on {when}. Set CG_TOKEN to a "
+                        "current token; see the repository README.")
                 r.raise_for_status()
                 body = r.json()
                 if body.get("errors"):
                     raise RuntimeError(f"GraphQL errors: {body['errors']}")
                 return body["data"]
+            except AuthError:
+                raise            # credentials will not fix themselves; fail fast
             except Exception as exc:  # noqa: BLE001 - retry any transient failure
                 last_exc = exc
                 time.sleep(2 * (attempt + 1))
@@ -159,3 +202,33 @@ def is_transition(ref: str, alt: str) -> bool:
 def has_pathogenic(clinical_significance: Optional[List[str]]) -> bool:
     terms = {s.lower() for s in (clinical_significance or [])}
     return bool(terms & PATHOGENIC_TERMS)
+
+
+def smoke_check() -> int:
+    """Verify the bundled/CG_TOKEN credentials still work. Returns a process exit code.
+
+    Run as ``python cg_api.py`` before relying on the notebooks: the guest token shipped
+    with the paper carries an expiry date, and once it passes every query returns 403.
+    """
+    api = CzechGenomeAPI()
+    exp = token_expiry(api.token)
+    when = time.strftime("%Y-%m-%d", time.gmtime(exp)) if exp else "unknown"
+    print(f"endpoint : {ENDPOINT}")
+    print(f"token    : expires {when}"
+          + ("  << EXPIRED" if token_is_expired(api.token) else ""))
+    try:
+        datasets = api.dataset_list()
+    except Exception as exc:  # noqa: BLE001 - this is the reporting path
+        print(f"FAILED   : {type(exc).__name__}: {exc}")
+        print("\nSet CG_TOKEN to a current token and re-run:")
+        print('  CG_TOKEN="<jwt>" python cg_api.py')
+        return 1
+    print(f"OK       : {len(datasets)} dataset(s) reachable")
+    for d in datasets:
+        print(f"           {d.get('dataset_id')}  {d.get('reference_genome')}")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(smoke_check())
