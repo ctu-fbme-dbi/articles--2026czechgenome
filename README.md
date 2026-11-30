@@ -102,8 +102,10 @@ on log10 AF.
 Please cite the CzechGenome article and, when you use this code, the archived software release
 on Zenodo (DOI: *added with the first release*). Citation metadata are in
 [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this repository"). The datasets have their own
-Zenodo records: healthy reference panel v2.2 (DOI: *pending*) and lung-cancer-screening cohort
-v1.0 (DOI: *pending*).
+Zenodo records: healthy reference panel v2.2
+([10.5281/zenodo.24699050](https://doi.org/10.5281/zenodo.24699050)) and lung-cancer-screening
+cohort v1.0 ([10.5281/zenodo.24699108](https://doi.org/10.5281/zenodo.24699108)). The DOIs are
+reserved and become active when the records are published.
 
 ## License
 
